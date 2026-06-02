@@ -1,0 +1,14 @@
+server:
+  port: 8080
+spring:
+  application:
+    name: spring-ai-demo
+  ai:
+    openai:
+      chat:
+        base-url: https://openrouter.ai/api
+        chat:
+          options:
+            model: deepseek/deepseek-chat-v3-0324:free
+      api-key: ${key}
+
