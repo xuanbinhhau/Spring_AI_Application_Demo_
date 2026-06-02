@@ -5,6 +5,7 @@ import com.xuanbinh.Start_SpringAI_.dto.ChatRequest;
 import com.xuanbinh.Start_SpringAI_.dto.ExpenseInfor;
 import com.xuanbinh.Start_SpringAI_.dto.FilmInfor;
 import com.xuanbinh.Start_SpringAI_.service.ChatService;
+import org.springframework.ai.chat.memory.repository.jdbc.JdbcChatMemoryRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -19,8 +20,13 @@ import java.util.List;
 
 public class ChatController {
 
-    @Autowired
-    private ChatService chatService;
+    private final ChatService chatService;
+
+
+
+    public ChatController(ChatService chatService, JdbcChatMemoryRepository jdbcChatMemoryRepository) {
+        this.chatService = chatService;
+    }
 
     @PostMapping("/chat")
     public List<FilmInfor> chat(@RequestBody ChatRequest chatRequest){

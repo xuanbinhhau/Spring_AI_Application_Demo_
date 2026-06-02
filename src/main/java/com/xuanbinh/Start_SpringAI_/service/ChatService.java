@@ -6,11 +6,16 @@ import com.xuanbinh.Start_SpringAI_.dto.ChatRequest;
 import com.xuanbinh.Start_SpringAI_.dto.ExpenseInfor;
 import com.xuanbinh.Start_SpringAI_.dto.FilmInfor;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
+import org.springframework.ai.chat.memory.ChatMemory;
+import org.springframework.ai.chat.memory.MessageWindowChatMemory;
+import org.springframework.ai.chat.memory.repository.jdbc.JdbcChatMemoryRepository;
 import org.springframework.ai.chat.messages.SystemMessage;
 import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.chat.prompt.ChatOptions;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.content.Media;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.stereotype.Service;
@@ -23,11 +28,24 @@ import java.util.List;
 @Service
 public class ChatService {
 
+
     private final ChatClient chatClient;
 
-    public ChatService(ChatClient.Builder builder){
-        this.chatClient = builder.build();
+    private final JdbcChatMemoryRepository jdbcChatMemoryRepository;
+
+    public ChatService(ChatClient.Builder builder, JdbcChatMemoryRepository jdbcChatMemoryRepository) {
+        this.jdbcChatMemoryRepository = jdbcChatMemoryRepository;
+
+        ChatMemory chatMemory = MessageWindowChatMemory.builder()
+                .chatMemoryRepository(jdbcChatMemoryRepository)
+                .maxMessages(20)
+                .build();
+
+        chatClient  = builder
+                .defaultAdvisors(MessageChatMemoryAdvisor.builder(chatMemory).build())
+                .build();
     }
+
 
     public List<FilmInfor> chat (ChatRequest chatRequest){
 
@@ -53,6 +71,8 @@ public class ChatService {
 
     public ExpenseInfor chatWithExpense (ChatRequest chatRequest){
 
+        String conversation =  "conversaton1";
+
         SystemMessage systemMessage = new SystemMessage(
                 "" +
                         "You are Mai Xuân Bình AI" +
@@ -64,7 +84,11 @@ public class ChatService {
 
         return chatClient
                 .prompt(prompt)
-                .call().entity(ExpenseInfor.class);
+                .advisors(advisorSpec -> advisorSpec.param(
+                        ChatMemory.CONVERSATION_ID,conversation
+                ))
+                .call()
+                .entity(ExpenseInfor.class);
 
     }
 

@@ -1,14 +1,35 @@
 server:
   port: 8080
+
 spring:
   application:
     name: spring-ai-demo
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/spring-ai-demo?options=-c%20TimeZone=UTC
+    username: postgres
+    password: postgres
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+    show-sql: true
+
   ai:
     openai:
-      chat:
-        base-url: https://openrouter.ai/api
-        chat:
-          options:
-            model: deepseek/deepseek-chat-v3-0324:free
       api-key: ${key}
+      base-url: https://openrouter.ai/api
 
+      chat:
+        options:
+          model: deepseek/deepseek-chat-v3-0324:free
+
+    chat:
+      memory:
+        repository:
+          jdbc:
+            initialize-schema: always
